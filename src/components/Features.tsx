@@ -20,7 +20,7 @@ const CARDS: Card[] = [
   {
     Icon: IconBolt,
     title: '原生速度',
-    desc: '由 scriptc 0.4.8 与两阶段 profile 从 TypeScript-Go 源码编译为原生可执行文件，各平台通过 npm 可选依赖分发，无需额外运行时。',
+    desc: '由 scriptc 0.5.1 与两阶段 profile 从 TypeScript-Go 源码编译为原生可执行文件；发布构建启用严格模式，拒绝复制值的转换、动态层函数等比其类型所允许更慢的写法，各平台通过 npm 可选依赖分发，无需额外运行时。',
     mono: '@tsc-ts/linux-x64-gnu',
   },
   {
@@ -32,7 +32,7 @@ const CARDS: Card[] = [
   {
     Icon: IconBraces,
     title: 'API 与编程接口',
-    desc: '--api 跟随 TypeScript 7.1 的 API 协议：补全可直接补上项目与依赖里的自动导入，getImportAdderEdits 给出添加 import 的编辑；Windows 走命名管道，macOS 与 Linux 走 Unix socket。',
+    desc: '--api 跟随 TypeScript 7.1 的 API 协议：补全可直接补上项目与依赖里的自动导入，getImportAdderEdits 给出添加 import 的编辑；批量端点 getPropertyOfTypes 与 areTypesAssignable 一次回答多组查询，诊断请求可用 context: false 省去渲染字段。Windows 走命名管道，macOS 与 Linux 走 Unix socket。',
     mono: 'tsc-ts/api · --listen',
   },
   {
@@ -50,7 +50,7 @@ const CARDS: Card[] = [
   {
     Icon: IconCpu,
     title: '多线程与自动调优',
-    desc: '--checkers N 在 N 个线程上检查；每个项目的运行记录写入 ~/.cache/tsc-ts/runs-v1/，后续运行据此挑更快的配置，tsc-ts doctor 还会实测并给出建议。',
+    desc: '--checkers N 以 N 为上限，按内存预算接纳检查器（不少于 4 个），文件在检查前按导入图分配，诊断内容与顺序不随线程时序变化；运行记录写入 ~/.cache/tsc-ts/runs-v1/，后续运行据此挑更快的配置，tsc-ts doctor 还会实测并给出建议。',
     mono: '--checkers 16 · doctor',
   },
 ]

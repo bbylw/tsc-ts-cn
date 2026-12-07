@@ -62,7 +62,9 @@ npm run build            # 构建 tsc-ts 的 Node 版本（packages/tsc-ts/dist�
 npm run build:oracle     # 在 packages/tsgo/dist 中构建 tsgo 参考版本
 ```
 
-`package.json` 固定使用 scriptc `0.4.8` 及其 `@scriptc/threads` 包。使用其他任何版本都会导致构建失败。
+`package.json` 固定使用 scriptc `0.5.1` 及其 `@scriptc/threads` 包。使用其他任何版本都会导致构建失败。
+
+`npm run build:native` 会以 scriptc 的 `--strict` 编译，遇到让原生代码比其类型所允许更慢的发现时构建失败：会复制值的转换、落在动态层的函数以及性能提示。行内的 `// scriptc-allow <code> <reason>` 注释可豁免该行的发现。
 
 ## 编译器
 
@@ -107,9 +109,11 @@ TSC_TS_LIB_DIR=upstream/TypeScript/tsc/internal/bundled/libs packages/tsc-ts/dis
 
 固定版本的 scriptc 带有第二个 profile 阶段，因此 `build:native` 使用两阶段 profile `packages/tsc-ts/profiles/tsc-ts.cs.profdata`，`refresh-profile` 也只收集它。不带第二阶段的 scriptc 会使用单阶段 profile `packages/tsc-ts/profiles/tsc-ts.profdata`，且只有这样的 scriptc 能收集它：带第二阶段的 scriptc 插桩的代码不同，即使它报告的版本相同。
 
+`packages/tsc-ts/profiles/tsc-ts.cs.json` 与 `tsc-ts.json` 记录收集每个 profile 的 scriptc、它是否带有第二个 profile 阶段，以及 profile 描述的函数数量。当两个 profile 都不是由固定版本的 scriptc 收集时（scriptc 各版本生成的代码不同），或单阶段 profile 由带第二阶段的 scriptc 收集时，`tests/profile.test.mjs` 会失败。旧版 tsc-ts 源码收集的 profile 仍适用于没有变化的函数。`build:native` 会报告构建为 profile 所描述函数的多少打了注解：低于 95% 打印警告，低于 90% 且在设置 `CI` 环境变量时构建失败。两条消息都会提示 `npm run refresh-profile -w tsc-ts`——项目安装完成后在 16 核上约需 4 分钟。不打印 profile 报告的 scriptc，或没有函数数量的 `tsc-ts.json`，会跳过检查并给出说明。Windows 构建只打印匹配情况而不检查：scriptc 在 Linux 与 macOS 上会内联其分配器的快路径，在 Windows 上不会，因此那里大多数函数的控制流与在 Linux 上收集的 profile 不同。
+
 `TSC_TS_BIN=packages/tsc-ts/dist/tsc` 用于运行 tsc-ts 中那些针对原生构建的测试。
 
-该服务会针对 `tsc --api` 逐条响应进行校验，scriptc 用两种实现都能构建出相同的程序。它运行在 tsc-ts 编译器之上，既可以是原生方式，也可以在 Node 下运行。
+该服务会针对 `tsc --api` 逐条响应进行校验，scriptc 用两种实现都能构建出相同的程序。它运行在 tsc-ts 编译器之上，既可以是原生方式，也可以在 Node 下运行。诊断请求接受 tsc-ts 的 `context: false`：对于只读取诊断而不打印的客户端，可以省去用于渲染诊断的 `startPosition`、`endPosition` 与 `sourceLines`；默认返回的内容与 `tsc --api` 一致。
 
 支持的语言服务方法包括：`getCompletionsAtPosition`、`getImportAdderEdits`、`getJsDocTags`、`getDocumentationComment`、`getReferencesToSymbolInFile`、`getReferencedSymbolsForNode` 与 `getSignatureUsages`。补全会带上项目与其依赖中的自动导入，`getImportAdderEdits` 返回把符号导入文件的编辑，与 `tsc --api` 一致。性能分析方法（`startCPUProfile`、`stopCPUProfile`、`saveHeapProfile`）暂不支持。
 
